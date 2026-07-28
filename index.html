@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#B8A1E3">
+<title>我的工作台 · 生活手账</title>
+<style>
+:root {
+  --purple-50: #F5F0FB;
+  --purple-100: #EBE0F7;
+  --purple-200: #D9C6F0;
+  --purple-300: #C4A9E8;
+  --purple-400: #B8A1E3;
+  --purple-500: #A78BD6;
+  --purple-600: #8E6FC4;
+  --purple-700: #7553A8;
+  --white: #FFFFFF;
+  --bg: #FAF8FE;
+  --text: #3D3551;
+  --text-light: #7A6F92;
+  --text-muted: #A89BC0;
+  --shadow: 0 4px 20px rgba(167, 139, 214, 0.15);
+  --shadow-soft: 0 2px 12px rgba(167, 139, 214, 0.08);
+  --radius: 18px;
+  --radius-sm: 12px;
+  --nav-height: 64px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+body { padding-bottom: calc(var(--nav-height) + var(--safe-bottom) + 8px); }
+
+.app-header {
+  background: linear-gradient(135deg, var(--purple-400) 0%, var(--purple-600) 100%);
+  padding: 56px 20px 24px;
+  color: white;
+  position: relative;
+  overflow: hidden;
+}
+.app-header::after {
+  content: '';
+  position: absolute;
+  bottom: -30px; right: -20px;
+  width: 120px; height: 120px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 50%;
+}
+.app-header::before {
+  content: '';
+  position: absolute;
+  top: -20px; left: -30px;
+  width: 100px; height: 100px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 50%;
+}
+.app-header h1 { font-size: 22px; font-weight: 700; letter-spacing: 0.5px; position: relative; z-index: 1; }
+.app-header .subtitle { font-size: 13px; opacity: 0.85; margin-top: 6px; font-weight: 400; position: relative; z-index: 1; }
+.app-header .date-tag {
+  display: inline-block;
+  background: rgba(255,255,255,0.2);
+  backdrop-filter: blur(10px);
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  margin-top: 10px;
+  position: relative;
+  z-index: 1;
+}
+
+.page { display: none; padding: 20px 16px; animation: fadeIn 0.35s ease; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+.card {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow-soft);
+  margin-bottom: 14px;
+  border: 1px solid rgba(184, 161, 227, 0.12);
+}
+
+.section-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-title .icon { font-size: 20px; }
+
+.progress-wrap { margin-bottom: 18px; }
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--text-light);
+  margin-bottom: 8px;
+}
+.progress-bar {
+  height: 8px;
+  background: var(--purple-100);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--purple-400), var(--purple-600));
+  border-radius: 8px;
+  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.streak-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(135deg, var(--purple-50), var(--purple-100));
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+.streak-box .fire { font-size: 28px; }
+.streak-box .info .num { font-size: 22px; font-weight: 800; color: var(--purple-700); }
+.streak-box .info .text { font-size: 12px; color: var(--text-light); }
+
+.lesson-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 12px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+  background: var(--purple-50);
+  transition: all 0.2s;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+.lesson-item:active { background: var(--purple-100); }
+.lesson-item.done { opacity: 0.6; }
+.lesson-item.done .lesson-title { text-decoration: line-through; color: var(--text-muted); }
+.lesson-item.locked { opacity: 0.45; cursor: not-allowed; }
+
+.lesson-num {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  background: var(--purple-200);
+  color: var(--purple-700);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.lesson-item.done .lesson-num { background: var(--purple-500); color: white; }
+.lesson-item.active .lesson-num { background: var(--purple-600); color: white; box-shadow: 0 0 0 3px rgba(143,111,196,0.2); }
+
+.lesson-info { flex: 1; min-width: 0; }
+.lesson-title { font-size: 14px; font-weight: 600; color: var(--text); }
+.lesson-meta { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+
+.lesson-check {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--purple-300);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+.lesson-item.done .lesson-check {
+  background: var(--purple-500);
+  border-color: var(--purple-500);
+  color: white;
+}
+.lesson-check svg { width: 14px; height: 14px; }
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(45, 35, 65, 0.5);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  animation: fadeIn 0.25s;
+}
+.modal-overlay.show { display: flex; }
+.modal-content {
+  background: white;
+  width: 100%;
+  max-width: 500px;
+  border-radius: 24px 24px 0 0;
+  max-height: 88vh;
+  overflow-y: auto;
+  animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  padding: 20px 18px calc(24px + var(--safe-bottom));
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+.modal-handle {
+  width: 40px; height: 4px;
+  background: var(--purple-200);
+  border-radius: 4px;
+  margin: 0 auto 16px;
+}
+.modal-title { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+.modal-desc { font-size: 13px; color: var(--text-light); margin-bottom: 16px; line-height: 1.6; }
+.modal-video-wrap {
+  width: 100%;
+  aspect-ratio: 16/9;
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 16px;
+  background: var(--purple-100);
+  position: relative;
+}
+.modal-video-wrap iframe { width: 100%; height: 100%; border: none; display: block; }
+.video-link-box {
+  width: 100%;
+  aspect-ratio: 16/9;
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, var(--purple-100), var(--purple-200));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--purple-700);
+}
+.video-link-box .play-icon { font-size: 40px; }
+.video-link-box .link-text { font-size: 14px; font-weight: 600; }
+.video-link-box .link-url { font-size: 11px; color: var(--text-muted); }
+
+.btn {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--purple-400), var(--purple-600));
+  color: white;
+  box-shadow: 0 4px 14px rgba(143, 111, 196, 0.3);
+}
+.btn-primary:active { transform: scale(0.98); }
+.btn-secondary {
+  background: var(--purple-100);
+  color: var(--purple-700);
+  margin-top: 10px;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-top: 10px;
+}
+.cal-day {
+  aspect-ratio: 1;
+  border-radius: 8px;
+  background: var(--purple-50);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: var(--text-muted);
+  border: 1px solid transparent;
+}
+.cal-day.checked { background: var(--purple-400); color: white; font-weight: 600; }
+.cal-day.today { border-color: var(--purple-600); border-width: 2px; }
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: calc(var(--nav-height) + var(--safe-bottom));
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid rgba(184, 161, 227, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding-bottom: var(--safe-bottom);
+  z-index: 900;
+  box-shadow: 0 -2px 20px rgba(167, 139, 214, 0.1);
+}
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px 0;
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: all 0.2s;
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+}
+.nav-item.active { color: var(--purple-600); }
+.nav-item.active .nav-icon { transform: translateY(-2px); }
+.nav-icon { font-size: 22px; transition: transform 0.2s; }
+.nav-label { font-size: 11px; font-weight: 500; }
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 24px;
+  height: 3px;
+  background: var(--purple-500);
+  border-radius: 0 0 3px 3px;
+}
+
+.upload-area {
+  border: 2px dashed var(--purple-300);
+  border-radius: var(--radius);
+  padding: 30px 20px;
+  text-align: center;
+  background: var(--purple-50);
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: 16px;
+}
+.upload-area:active { background: var(--purple-100); border-color: var(--purple-500); }
+.upload-area .upload-icon { font-size: 40px; margin-bottom: 8px; }
+.upload-area .upload-text { font-size: 14px; color: var(--purple-700); font-weight: 600; }
+.upload-area .upload-hint { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+.upload-area input { display: none; }
+
+.filter-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin-bottom: 14px;
+  padding-bottom: 4px;
+  -webkit-overflow-scrolling: touch;
+}
+.filter-tabs::-webkit-scrollbar { display: none; }
+.filter-tab {
+  padding: 7px 16px;
+  border-radius: 20px;
+  background: var(--white);
+  border: 1px solid var(--purple-200);
+  font-size: 13px;
+  color: var(--text-light);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+.filter-tab.active { background: var(--purple-500); color: white; border-color: var(--purple-500); }
+
+.closet-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.closet-item {
+  background: var(--white);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  box-shadow: var(--shadow-soft);
+  position: relative;
+  border: 1px solid rgba(184,161,227,0.1);
+}
+.closet-item img { width: 100%; aspect-ratio: 3/4; object-fit: cover; display: block; background: var(--purple-50); }
+.closet-item .tag {
+  position: absolute;
+  top: 8px; left: 8px;
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(6px);
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--purple-700);
+}
+.closet-item .del-btn {
+  position: absolute;
+  top: 8px; right: 8px;
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.92);
+  border: none;
+  font-size: 14px;
+  color: #e74c3c;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-muted);
+}
+.empty-state .emoji { font-size: 48px; margin-bottom: 12px; }
+.empty-state .text { font-size: 14px; }
+
+.outfit-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow-soft);
+  margin-bottom: 12px;
+  border: 1px solid rgba(184,161,227,0.1);
+}
+.outfit-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.outfit-occasion {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.outfit-occasion .badge {
+  background: var(--purple-100);
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+}
+.outfit-items {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  -webkit-overflow-scrolling: touch;
+}
+.outfit-items::-webkit-scrollbar { display: none; }
+.outfit-thumb {
+  flex-shrink: 0;
+  width: 70px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--purple-50);
+}
+.outfit-thumb img { width: 100%; aspect-ratio: 3/4; object-fit: cover; }
+.outfit-thumb .label {
+  text-align: center;
+  font-size: 10px;
+  padding: 3px;
+  color: var(--text-muted);
+  background: white;
+}
+.outfit-empty {
+  font-size: 12px;
+  color: var(--text-muted);
+  padding: 16px;
+  text-align: center;
+}
+
+.classify-popup {
+  position: fixed;
+  inset: 0;
+  background: rgba(45,35,65,0.5);
+  backdrop-filter: blur(4px);
+  z-index: 1100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeIn 0.2s;
+}
+.classify-popup.show { display: flex; }
+.classify-box {
+  background: white;
+  border-radius: 20px;
+  padding: 24px 20px;
+  width: 100%;
+  max-width: 360px;
+  text-align: center;
+}
+.classify-box .preview-img {
+  width: 120px; height: 120px;
+  object-fit: cover;
+  border-radius: 14px;
+  margin: 0 auto 16px;
+  display: block;
+}
+.classify-box h3 { font-size: 16px; margin-bottom: 6px; }
+.classify-box p { font-size: 13px; color: var(--text-light); margin-bottom: 16px; }
+.classify-options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.classify-opt {
+  padding: 12px;
+  border-radius: 12px;
+  border: 2px solid var(--purple-200);
+  background: var(--purple-50);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--purple-700);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.classify-opt:active, .classify-opt.selected { border-color: var(--purple-500); background: var(--purple-200); }
+
+.toast {
+  position: fixed;
+  bottom: calc(var(--nav-height) + 40px + var(--safe-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(61, 53, 81, 0.92);
+  backdrop-filter: blur(10px);
+  color: white;
+  padding: 12px 24px;
+  border-radius: 24px;
+  font-size: 14px;
+  z-index: 2000;
+  opacity: 0;
+  transition: opacity 0.3s, transform 0.3s;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(-4px); }
+
+::-webkit-scrollbar { width: 0; }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <h1>我的工作台</h1>
+  <div class="subtitle">记录每一个温柔的成长瞬间</div>
+  <div class="date-tag" id="todayDate">加载中...</div>
+</div>
+
+<!-- 尤克里里页面 -->
+<div class="page active" id="page-ukulele">
+  <div class="card">
+    <div class="section-title"><span class="icon">🎸</span> 尤克里里学习</div>
+    <div class="streak-box">
+      <span class="fire">🔥</span>
+      <div class="info">
+        <div class="num"><span id="ukuStreak">0</span> 天</div>
+        <div class="text">连续打卡中，继续加油～</div>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span>总进度</span>
+        <span><span id="ukuProgress">0</span> / <span id="ukuTotal">0</span></span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="ukuProgressBar" style="width:0%"></div></div>
+    </div>
+    <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">本月打卡</div>
+    <div class="calendar-grid" id="ukuCalendar"></div>
+  </div>
+  <div class="card">
+    <div class="section-title"><span class="icon">📚</span> 每日课程</div>
+    <div id="ukuLessons"></div>
+  </div>
+</div>
+
+<!-- 钩织页面 -->
+<div class="page" id="page-crochet">
+  <div class="card">
+    <div class="section-title"><span class="icon">🧶</span> 钩织学习</div>
+    <div class="streak-box">
+      <span class="fire">🔥</span>
+      <div class="info">
+        <div class="num"><span id="croStreak">0</span> 天</div>
+        <div class="text">一针一线，慢慢来</div>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span>总进度</span>
+        <span><span id="croProgress">0</span> / <span id="croTotal">0</span></span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="croProgressBar" style="width:0%"></div></div>
+    </div>
+    <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">本月打卡</div>
+    <div class="calendar-grid" id="croCalendar"></div>
+  </div>
+  <div class="card">
+    <div class="section-title"><span class="icon">📚</span> 每日课程</div>
+    <div id="croLessons"></div>
+  </div>
+</div>
+
+<!-- 穿搭衣橱页面 -->
+<div class="page" id="page-closet">
+  <div class="card">
+    <div class="section-title"><span class="icon">👗</span> 我的衣橱</div>
+    <div class="upload-area" id="uploadArea">
+      <div class="upload-icon">📸</div>
+      <div class="upload-text">点击上传衣服图片</div>
+      <div class="upload-hint">智能识别 · 自动分类</div>
+      <input type="file" id="closetInput" accept="image/*">
+    </div>
+    <div class="filter-tabs" id="closetFilter">
+      <div class="filter-tab active" data-cat="all">全部</div>
+      <div class="filter-tab" data-cat="top">上衣</div>
+      <div class="filter-tab" data-cat="pants">裤子</div>
+      <div class="filter-tab" data-cat="skirt">裙子</div>
+      <div class="filter-tab" data-cat="shoes">鞋子</div>
+    </div>
+    <div class="closet-grid" id="closetGrid"></div>
+  </div>
+  <div class="card">
+    <div class="section-title"><span class="icon">✨</span> 场合搭配推荐</div>
+    <div id="outfitList"></div>
+  </div>
+</div>
+
+<!-- 底部导航栏 -->
+<nav class="bottom-nav">
+  <div class="nav-item active" data-page="ukulele">
+    <span class="nav-icon">🎸</span>
+    <span class="nav-label">尤克里里</span>
+  </div>
+  <div class="nav-item" data-page="crochet">
+    <span class="nav-icon">🧶</span>
+    <span class="nav-label">钩织</span>
+  </div>
+  <div class="nav-item" data-page="closet">
+    <span class="nav-icon">👗</span>
+    <span class="nav-label">穿搭衣橱</span>
+  </div>
+</nav>
+
+<!-- 视频弹窗 -->
+<div class="modal-overlay" id="videoModal">
+  <div class="modal-content">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-desc" id="modalDesc"></div>
+    <div id="modalVideoArea"></div>
+    <button class="btn btn-primary" id="modalCheckBtn">✓ 完成打卡</button>
+    <button class="btn btn-secondary" id="modalCloseBtn">关闭</button>
+  </div>
+</div>
+
+<!-- 分类弹窗 -->
+<div class="classify-popup" id="classifyPopup">
+  <div class="classify-box">
+    <img class="preview-img" id="classifyImg" src="">
+    <h3>这件衣服属于？</h3>
+    <p id="classifySuggestion">已为你智能识别，可修改分类</p>
+    <div class="classify-options" id="classifyOptions"></div>
+    <button class="btn btn-primary" id="classifyConfirm">确认保存</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ========== 工具函数 ==========
+function $(s) { return document.querySelector(s); }
+function $$(s) { return document.querySelectorAll(s); }
+
+function showToast(msg) {
+  var t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function() { t.classList.remove('show'); }, 2000);
+}
+
+function todayStr() { return new Date().toISOString().slice(0, 10); }
+
+function loadData(key, def) {
+  try { var v = JSON.parse(localStorage.getItem(key)); return v || def; }
+  catch(e) { return def; }
+}
+function saveData(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+
+// ========== 日期显示 ==========
+(function initDate() {
+  var d = new Date();
+  var week = ['日','一','二','三','四','五','六'][d.getDay()];
+  $('#todayDate').textContent = d.getMonth()+1 + '月' + d.getDate() + '日 · 星期' + week;
+})();
+
+// ========== 尤克里里课程数据 ==========
+var ukuLessons = [
+  { day: 1, title: "认识尤克里里", desc: "了解尤克里里的历史、构造与各部位作用，学会正确持琴姿势。", dur: "15分钟", video: "https://www.bilibili.com/video/BV1QgKb6SEgw/" },
+  { day: 2, title: "调音与右手姿势", desc: "学习使用调音器调准四根弦（GCEA），掌握右手拨弦与扫弦的基本手势。", dur: "18分钟", video: "https://www.bilibili.com/video/BV1QgKb6SEgw/" },
+  { day: 3, title: "左手按弦与音阶", desc: "学习左手按弦方法，熟悉C大调音阶指法，练习1234指序。", dur: "20分钟", video: "https://www.bilibili.com/video/BV1QgKb6SEgw/" },
+  { day: 4, title: "C和弦与G和弦", desc: "掌握最基础的C和弦和G和弦指法，练习两个和弦之间的平稳切换。", dur: "18分钟", video: "https://www.bilibili.com/video/BV1vT6SBAEdz/" },
+  { day: 5, title: "F和弦与Am和弦", desc: "学习F和弦与Am和弦，练习四个基础和弦的循环切换。", dur: "20分钟", video: "https://www.bilibili.com/video/BV1vT6SBAEdz/" },
+  { day: 6, title: "基础扫弦节奏型", desc: "学习最常用的下-下上-上下上扫弦节奏型，配合和弦练习。", dur: "20分钟", video: "https://www.bilibili.com/video/BV1vT6SBAEdz/" },
+  { day: 7, title: "第一首弹唱《小星星》", desc: "用C-G-Am-F四个和弦，完成你的第一首弹唱曲目！", dur: "20分钟", video: "https://www.bilibili.com/video/BV1vT6SBAEdz/" },
+  { day: 8, title: "分解和弦指法", desc: "学习右手三指/二指分解拨弦法，练习简单的琶音。", dur: "18分钟", video: "https://www.bilibili.com/video/BV1QgKb6SEgw/" },
+  { day: 9, title: "Em与Dm和弦", desc: "扩展和弦库，学习小调和弦Em、Dm，丰富和声色彩。", dur: "20分钟", video: "https://www.bilibili.com/video/BV1vT6SBAEdz/" },
+  { day: 10, title: "切音技巧", desc: "学习右手切音（哑音）技巧，让节奏更有律动感。", dur: "15分钟", video: "https://www.bilibili.com/video/BV1vT6SBAEdz/" },
+  { day: 11, title: "弹唱《旅行的意义》", desc: "综合运用所学和弦与节奏型，弹唱经典曲目。", dur: "20分钟", video: "https://www.bilibili.com/video/BV1vT6SBAEdz/" },
+  { day: 12, title: "击弦与勾弦技巧", desc: "学习��手击弦（H）和勾弦（P）装饰音技巧。", dur: "18分钟", video: "https://www.bilibili.com/video/BV1QgKb6SEgw/" },
+  { day: 13, title: "滑音与推弦", desc: "学习滑音和推弦技巧，让旋律更有表现力。", dur: "15分钟", video: "https://www.bilibili.com/video/BV1QgKb6SEgw/" },
+  { day: 14, title: "弹唱《告白气球》", desc: "挑战稍有难度的流行曲目，检验两周学习成果。", dur: "20分钟", video: "https://www.bilibili.com/video/BV1vT6SBAEdz/" }
+];
+
+// ========== 钩织课程数据 ==========
+var croLessons = [
+  { day: 1, title: "认识工具与材料", desc: "了解钩针型号、毛线种类的选择，学习正确的持针与挂线手势。", dur: "15分钟", video: "https://www.iqiyi.com/v_xre41adrnw.html" },
+  { day: 2, title: "起针·辫子针", desc: "学习最基础的辫子针（锁针）起针方法，练习手势的稳定性。", dur: "18分钟", video: "https://www.iqiyi.com/v_xre41adrnw.html" },
+  { day: 3, title: "短针针法", desc: "学习短针的完整钩织步骤，练习在辫子上均匀钩织短针。", dur: "20分钟", video: "https://www.iqiyi.com/v_xre41adrnw.html" },
+  { day: 4, title: "短针加针与减针", desc: "学习短针的加针和减针方法，掌握形状变化的基础。", dur: "18分钟", video: "https://www.iqiyi.com/v_xre41adrnw.html" },
+  { day: 5, title: "中长针针法", desc: "学习中长针的钩织方法，理解它与短针的区别。", dur: "15分钟", video: "https://www.iqiyi.com/v_xre41adrnw.html" },
+  { day: 6, title: "长针针法", desc: "学习长针的完整钩织步骤，练习长针的绕线与引拔。", dur: "20分钟", video: "https://www.iqiyi.com/v_xre41adrnw.html" },
+  { day: 7, title: "引拔针与起立针", desc: "学习引拔针和起立针的作用，理解圈的连接方法。", dur: "15分钟", video: "https://www.iqiyi.com/v_xre41adrnw.html" },
+  { day: 8, title: "环形起针", desc: "学习环形起针法，这是钩织玩偶和圆形物品的基础。", dur: "18分钟", video: "https://www.iqiyi.com/v_xre41adrnw.html" },
+  { day: 9, title: "第一件作品·杯垫", desc: "综合运用短针和环形起针，完成一个实用的小杯垫。", dur: "20分钟", video: "https://www.douyin.com/video/7561402048698125577" },
+  { day: 10, title: "方眼编花样", desc: "学习方眼编织法，用长针组合出网格花样。", dur: "20分钟", video: "https://www.douyin.com/video/7561402048698125577" },
+  { day: 11, title: "枣形针与泡泡针", desc: "学习枣形针和泡泡针，为作品增加立体纹理。", dur: "18分钟", video: "https://www.douyin.com/video/7666340476874253030" },
+  { day: 12, title: "换线与藏线技巧", desc: "学习换色线的正确方法和藏线头技巧，让作品更整洁。", dur: "15分钟", video: "https://www.douyin.com/video/7666340476874253030" },
+  { day: 13, title: "钩织小花", desc: "运用所学针法钩一朵立体小花，可作为装饰配件。", dur: "20分钟", video: "https://www.douyin.com/video/7666340476874253030" },
+  { day: 14, title: "围巾实战", desc: "综合运用所学，开始钩织一条简单围巾，检验学习成果。", dur: "20分钟", video: "https://www.douyin.com/video/7561402048698125577" }
+];
+
+// ========== 打卡状态 ==========
+var ukuCheckins = loadData('ukuCheckins', {});
+var croCheckins = loadData('croCheckins', {});
+var ukuCalendar = loadData('ukuCalendar', []);
+var croCalendar = loadData('croCalendar', []);
+
+// ========== 渲染课程 ==========
+function renderLessons(lessons, checkins, containerId, prefix) {
+  var container = $('#' + containerId);
+  container.innerHTML = '';
+  var checkedDays = Object.keys(checkins).map(Number).sort(function(a,b){return a-b;});
+  var maxDone = checkedDays.length > 0 ? Math.max.apply(null, checkedDays) : 0;
+
+  lessons.forEach(function(lesson) {
+    var isDone = checkins[lesson.day] !== undefined;
+    var isLocked = lesson.day > maxDone + 1;
+    var isActive = lesson.day === maxDone + 1 && !isDone;
+
+    var item = document.createElement('div');
+    var cls = 'lesson-item';
+    if (isDone) cls += ' done';
+    if (isLocked) cls += ' locked';
+    if (isActive) cls += ' active';
+    item.className = cls;
+
+    var checkSvg = isDone ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : '';
+    var metaText = isDone ? '已完成 ✓' : (isLocked ? '🔒 未解锁' : '今日可学');
+
+    item.innerHTML =
+      '<div class="lesson-num">' + lesson.day + '</div>' +
+      '<div class="lesson-info">' +
+        '<div class="lesson-title">第' + lesson.day + '天 · ' + lesson.title + '</div>' +
+        '<div class="lesson-meta">⏱ ' + lesson.dur + ' · ' + metaText + '</div>' +
+      '</div>' +
+      '<div class="lesson-check">' + checkSvg + '</div>';
+
+    if (!isLocked) {
+      (function(l, p, done) {
+        item.addEventListener('click', function() { openVideoModal(l, p, done); });
+      })(lesson, prefix, isDone);
+    }
+    container.appendChild(item);
+  });
+
+  var progress = checkedDays.length;
+  var total = lessons.length;
+  $('#' + prefix + 'Progress').textContent = progress;
+  $('#' + prefix + 'Total').textContent = total;
+  $('#' + prefix + 'ProgressBar').style.width = (progress / total * 100) + '%';
+
+  var cal = prefix === 'uku' ? ukuCalendar : croCalendar;
+  var streak = calcStreak(cal);
+  $('#' + prefix + 'Streak').textContent = streak;
+
+  renderCalendar(cal, prefix + 'Calendar');
+}
+
+function calcStreak(calendar) {
+  if (calendar.length === 0) return 0;
+  var sorted = calendar.slice().sort().reverse();
+  var today = todayStr();
+  var yesterday = new Date(Date.now() - 86400000).toISOString().slice(0,10);
+  if (sorted[0] !== today && sorted[0] !== yesterday) return 0;
+  var streak = 1;
+  for (var i = 0; i < sorted.length - 1; i++) {
+    var d1 = new Date(sorted[i]);
+    var d2 = new Date(sorted[i+1]);
+    var diff = (d1 - d2) / 86400000;
+    if (diff === 1) streak++;
+    else break;
+  }
+  return streak;
+}
+
+function renderCalendar(calendar, containerId) {
+  var container = $('#' + containerId);
+  var now = new Date();
+  var year = now.getFullYear();
+  var month = now.getMonth();
+  var daysInMonth = new Date(year, month + 1, 0).getDate();
+  var firstDay = new Date(year, month, 1).getDay();
+  var today = todayStr();
+
+  var html = '';
+  var weekDays = ['日','一','二','三','四','五','六'];
+  weekDays.forEach(function(w) {
+    html += '<div style="font-size:11px;color:var(--text-muted);text-align:center;aspect-ratio:1;display:flex;align-items:center;justify-content:center;">' + w + '</div>';
+  });
+  for (var i = 0; i < firstDay; i++) { html += '<div></div>'; }
+  for (var d = 1; d <= daysInMonth; d++) {
+    var dateStr = year + '-' + String(month+1).padStart(2,'0') + '-' + String(d).padStart(2,'0');
+    var isChecked = calendar.indexOf(dateStr) > -1;
+    var isToday = dateStr === today;
+    var cls = 'cal-day';
+    if (isChecked) cls += ' checked';
+    if (isToday) cls += ' today';
+    html += '<div class="' + cls + '">' + d + '</div>';
+  }
+  container.innerHTML = html;
+}
+
+// ========== 视频弹窗 ==========
+var currentLesson = null;
+var currentPrefix = null;
+
+function openVideoModal(lesson, prefix, isDone) {
+  currentLesson = lesson;
+  currentPrefix = prefix;
+  $('#modalTitle').textContent = '第' + lesson.day + '天 · ' + lesson.title;
+  $('#modalDesc').textContent = lesson.desc + '（预计 ' + lesson.dur + '）';
+
+  var videoArea = $('#modalVideoArea');
+  var videoHtml = '';
+
+  if (lesson.video.indexOf('bilibili.com') > -1) {
+    // B站视频：尝试用 iframe 嵌入 + 外链备用
+    var bvMatch = lesson.video.match(/BV([a-zA-Z0-9]+)/);
+    if (bvMatch) {
+      var bvId = bvMatch[0];
+      videoHtml = '<div class="modal-video-wrap">' +
+        '<iframe src="https://player.bilibili.com/player.html?bvid=' + bvId + '&high_quality=1&autoplay=0" ' +
+          'scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"></iframe>' +
+        '</div>' +
+        '<a href="' + lesson.video + '" target="_blank" style="display:block;text-align:center;font-size:12px;color:var(--purple-600);margin-bottom:12px;">如果视频无法播放，点击前往 B站 观看 →</a>';
+    } else {
+      videoHtml = '<a href="' + lesson.video + '" target="_blank" class="video-link-box">' +
+        '<div class="play-icon">▶️</div><div class="link-text">点击前往 B站 观看教学视频</div></a>';
+    }
+  } else if (lesson.video.indexOf('iqiyi.com') > -1) {
+    videoHtml = '<a href="' + lesson.video + '" target="_blank" class="video-link-box">' +
+      '<div class="play-icon">▶️</div><div class="link-text">点击前往 爱奇艺 观看教学视频</div></a>';
+  } else if (lesson.video.indexOf('douyin.com') > -1) {
+    videoHtml = '<a href="' + lesson.video + '" target="_blank" class="video-link-box">' +
+      '<div class="play-icon">▶️</div><div class="link-text">点击前往 抖音 观看教学视频</div></a>';
+  } else {
+    videoHtml = '<a href="' + lesson.video + '" target="_blank" class="video-link-box">' +
+      '<div class="play-icon">▶️</div><div class="link-text">点击观看教学视频</div></a>';
+  }
+  videoArea.innerHTML = videoHtml;
+
+  var checkBtn = $('#modalCheckBtn');
+  if (isDone) {
+    checkBtn.textContent = '✓ 已完成（可取消）';
+    checkBtn.style.opacity = '0.7';
+  } else {
+    checkBtn.textContent = '✓ 完成打卡';
+    checkBtn.style.opacity = '1';
+  }
+
+  $('#videoModal').classList.add('show');
+}
+
+$('#modalCloseBtn').addEventListener('click', function() {
+  $('#videoModal').classList.remove('show');
+});
+
+$('#modalCheckBtn').addEventListener('click', function() {
+  if (!currentLesson || !currentPrefix) return;
+  var checkins = currentPrefix === 'uku' ? ukuCheckins : croCheckins;
+  var calendar = currentPrefix === 'uku' ? ukuCalendar : croCalendar;
+
+  if (checkins[currentLesson.day]) {
+    delete checkins[currentLesson.day];
+    var idx = calendar.indexOf(todayStr());
+    if (idx > -1) calendar.splice(idx, 1);
+    showToast('已取消打卡');
+  } else {
+    checkins[currentLesson.day] = todayStr();
+    if (calendar.indexOf(todayStr()) === -1) calendar.push(todayStr());
+    showToast('🎉 打卡成功！继续加油～');
+  }
+
+  saveData(currentPrefix === 'uku' ? 'ukuCheckins' : 'croCheckins', checkins);
+  saveData(currentPrefix === 'uku' ? 'ukuCalendar' : 'croCalendar', calendar);
+
+  if (currentPrefix === 'uku') {
+    renderLessons(ukuLessons, ukuCheckins, 'ukuLessons', 'uku');
+  } else {
+    renderLessons(croLessons, croCheckins, 'croLessons', 'cro');
+  }
+  $('#videoModal').classList.remove('show');
+});
+
+// 点击遮罩关闭弹窗
+$('#videoModal').addEventListener('click', function(e) {
+  if (e.target === $('#videoModal')) $('#videoModal').classList.remove('show');
+});
+
+// ========== 穿搭衣橱 ==========
+var closetItems = loadData('closetItems', []);
+var currentFilter = 'all';
+
+var categories = [
+  { key: 'top', label: '上衣', icon: '👕', keywords: ['上衣','t恤','衬衫','卫衣','外套','毛衣','背心','top','shirt'] },
+  { key: 'pants', label: '裤子', icon: '👖', keywords: ['裤','pants','jeans','长裤','短裤','牛仔裤'] },
+  { key: 'skirt', label: '裙子', icon: '👗', keywords: ['裙','skirt','dress','连衣裙','半身裙'] },
+  { key: 'shoes', label: '鞋子', icon: '👟', keywords: ['鞋','shoes','sneaker','boot','运动鞋','凉鞋'] }
+];
+
+function classifyClothing(filename) {
+  var name = (filename || '').toLowerCase();
+  for (var i = 0; i < categories.length; i++) {
+    var cat = categories[i];
+    for (var j = 0; j < cat.keywords.length; j++) {
+      if (name.indexOf(cat.keywords[j].toLowerCase()) > -1) return cat.key;
+    }
+  }
+  var keys = ['top','pants','skirt','shoes'];
+  return keys[Math.floor(Math.random() * keys.length)];
+}
+
+function renderCloset() {
+  var grid = $('#closetGrid');
+  var items = currentFilter === 'all' ? closetItems : closetItems.filter(function(i) { return i.cat === currentFilter; });
+
+  if (items.length === 0) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">' +
+      '<div class="emoji">👚</div>' +
+      '<div class="text">' + (currentFilter === 'all' ? '还没有添加衣服，点击上方上传吧～' : '该分类下还没有衣服') + '</div>' +
+    '</div>';
+    renderOutfits();
+    return;
+  }
+
+  grid.innerHTML = items.map(function(item) {
+    var cat = categories.find(function(c) { return c.key === item.cat; });
+    return '<div class="closet-item">' +
+      '<span class="tag">' + (cat ? cat.icon + ' ' + cat.label : '') + '</span>' +
+      '<button class="del-btn" data-id="' + item.id + '">✕</button>' +
+      '<img src="' + item.img + '" alt="衣服">' +
+    '</div>';
+  }).join('');
+
+  // 绑定删除按钮
+  grid.querySelectorAll('.del-btn').forEach(function(btn) {
+    btn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      var id = btn.getAttribute('data-id');
+      closetItems = closetItems.filter(function(i) { return i.id !== id; });
+      saveData('closetItems', closetItems);
+      renderCloset();
+      showToast('已删除');
+    });
+  });
+
+  renderOutfits();
+}
+
+// 上传
+$('#uploadArea').addEventListener('click', function() { $('#closetInput').click(); });
+
+$('#closetInput').addEventListener('change', function(e) {
+  var file = e.target.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(ev) { showClassifyPopup(ev.target.result, file.name); };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+});
+
+// 分类弹窗
+var pendingImage = null;
+var pendingCat = null;
+
+function showClassifyPopup(imgData, filename) {
+  pendingImage = imgData;
+  pendingCat = classifyClothing(filename);
+
+  $('#classifyImg').src = imgData;
+  var suggestedCat = categories.find(function(c) { return c.key === pendingCat; });
+  $('#classifySuggestion').textContent = '智能识别为「' + suggestedCat.icon + ' ' + suggestedCat.label + '」，可修改';
+
+  var opts = $('#classifyOptions');
+  opts.innerHTML = categories.map(function(c) {
+    return '<div class="classify-opt' + (c.key === pendingCat ? ' selected' : '') + '" data-cat="' + c.key + '">' + c.icon + ' ' + c.label + '</div>';
+  }).join('');
+
+  opts.querySelectorAll('.classify-opt').forEach(function(el) {
+    el.addEventListener('click', function() {
+      opts.querySelectorAll('.classify-opt').forEach(function(o) { o.classList.remove('selected'); });
+      el.classList.add('selected');
+      pendingCat = el.getAttribute('data-cat');
+    });
+  });
+
+  $('#classifyPopup').classList.add('show');
+}
+
+$('#classifyConfirm').addEventListener('click', function() {
+  if (!pendingImage || !pendingCat) return;
+  closetItems.push({ id: 'c' + Date.now(), img: pendingImage, cat: pendingCat });
+  saveData('closetItems', closetItems);
+  renderCloset();
+  $('#classifyPopup').classList.remove('show');
+  showToast('✨ 已添加到衣橱');
+});
+
+$('#classifyPopup').addEventListener('click', function(e) {
+  if (e.target === $('#classifyPopup')) { $('#classifyPopup').classList.remove('show'); }
+});
+
+// 筛选
+$('#closetFilter').addEventListener('click', function(e) {
+  var tab = e.target.closest('.filter-tab');
+  if (!tab) return;
+  $$('#closetFilter .filter-tab').forEach(function(t) { t.classList.remove('active'); });
+  tab.classList.add('active');
+  currentFilter = tab.getAttribute('data-cat');
+  renderCloset();
+});
+
+// ========== 场合搭配推荐 ==========
+var occasions = [
+  { key: 'commute', label: '通勤', icon: '💼', need: ['top', 'pants', 'shoes'] },
+  { key: 'date', label: '约会', icon: '💕', need: ['top', 'skirt', 'shoes'] },
+  { key: 'sport', label: '运动', icon: '🏃', need: ['top', 'pants', 'shoes'] },
+  { key: 'stroll', label: '散步', icon: '🌿', need: ['top', 'pants', 'shoes'] }
+];
+
+function renderOutfits() {
+  var container = $('#outfitList');
+
+  if (closetItems.length === 0) {
+    container.innerHTML = '<div class="outfit-empty">添加衣服后，这里会为你生成搭配推荐 ✨</div>';
+    return;
+  }
+
+  container.innerHTML = occasions.map(function(occ) {
+    var items = occ.need.map(function(cat) {
+      var pool = closetItems.filter(function(i) { return i.cat === cat; });
+      if (pool.length === 0) return null;
+      var pick = pool[Math.floor(Math.random() * pool.length)];
+      var catLabel = categories.find(function(c) { return c.key === cat; });
+      return { item: pick, label: catLabel.icon + ' ' + catLabel.label };
+    });
+
+    var allFound = items.every(function(i) { return i !== null; });
+
+    var itemsHtml = '';
+    if (allFound) {
+      itemsHtml = items.map(function(i) {
+        return '<div class="outfit-thumb">' +
+          '<img src="' + i.item.img + '" alt="' + i.label + '">' +
+          '<div class="label">' + i.label + '</div>' +
+        '</div>';
+      }).join('');
+    } else {
+      var missing = occ.need.filter(function(cat) { return !closetItems.some(function(i) { return i.cat === cat; }); });
+      var missingLabels = missing.map(function(c) {
+        var cat = categories.find(function(ct) { return ct.key === c; });
+        return cat.icon + ' ' + cat.label;
+      });
+      itemsHtml = '<div class="outfit-empty">还缺少：' + missingLabels.join('、') + '，补充后可生成搭配</div>';
+    }
+
+    return '<div class="outfit-card">' +
+      '<div class="outfit-header">' +
+        '<div class="outfit-occasion">' +
+          '<span style="font-size:20px;">' + occ.icon + '</span>' +
+          '<span>' + occ.label + '</span>' +
+        '</div>' +
+        '<span class="badge" id="reshuffle-' + occ.key + '" style="cursor:pointer;">🔄 换一组</span>' +
+      '</div>' +
+      '<div class="outfit-items">' + itemsHtml + '</div>' +
+    '</div>';
+  }).join('');
+
+  // 绑定换一组按钮
+  occasions.forEach(function(occ) {
+    var btn = $('#reshuffle-' + occ.key);
+    if (btn) {
+      btn.addEventListener('click', function() { renderOutfits(); showToast('已重新搭配 ✨'); });
+    }
+  });
+}
+
+// ========== 页面切换 ==========
+$$('.nav-item').forEach(function(item) {
+  item.addEventListener('click', function() {
+    var page = item.getAttribute('data-page');
+    $$('.nav-item').forEach(function(n) { n.classList.remove('active'); });
+    item.classList.add('active');
+    $$('.page').forEach(function(p) { p.classList.remove('active'); });
+    $('#page-' + page).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+});
+
+// ========== 初始化 ==========
+renderLessons(ukuLessons, ukuCheckins, 'ukuLessons', 'uku');
+renderLessons(croLessons, croCheckins, 'croLessons', 'cro');
+renderCloset();
+</script>
+</body>
+</html>
